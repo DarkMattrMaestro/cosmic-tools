@@ -46,6 +46,10 @@ be overridden;
 between worlds;
 - `V` to paste the currently stored copy of the selection.
 
+### Selection GUI
+Run command `/selection` or `/sel` to open a GUI to manipulate the selections. This is an alternative to keybinds
+that provides slightly limited control and ease-of-use in comparison.
+
 | ![SelectionWand.jpg](img/SelectionWand.jpg) | ![SelectionWand2.jpg](img/SelectionWand2.jpg) |
 |---------------------------------------------|-----------------------------------------------|
 
