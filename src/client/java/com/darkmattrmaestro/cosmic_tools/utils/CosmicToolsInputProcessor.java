@@ -2,11 +2,9 @@ package com.darkmattrmaestro.cosmic_tools.utils;
 
 import com.badlogic.gdx.InputProcessor;
 import com.darkmattrmaestro.cosmic_tools.Constants;
-//import com.darkmattrmaestro.cosmic_tools.items.ClientScythe;
 import com.darkmattrmaestro.cosmic_tools.items.ClientDisplayWand;
 import com.darkmattrmaestro.cosmic_tools.items.ClientSelectionWand;
 import com.darkmattrmaestro.cosmic_tools.items.ClientSpatula;
-import com.darkmattrmaestro.cosmic_tools.items.SelectionWand;
 import finalforeach.cosmicreach.items.ItemStack;
 import finalforeach.cosmicreach.ui.UI;
 import finalforeach.cosmicreach.util.Identifier;
@@ -17,16 +15,13 @@ public class CosmicToolsInputProcessor implements InputProcessor {
         boolean blockInput = false;
         try {
             ItemStack selected = UI.hotbar.getSelectedItemStack();
-            if (selected == null) {
-                return false;
-            }
 
-            if ((Identifier.of(Constants.MOD_ID, "selection_wand").toString().equals(selected.getItem().getID()))) {
+            if (ClientSelectionWand.isInSelectionMode()) {
                 blockInput |= ClientSelectionWand.onKeyPressed(keycode);
-            } else if ((Identifier.of(Constants.MOD_ID, "display_wand").toString().equals(selected.getItem().getID()))) {
+            } else if (selected != null && (Identifier.of(Constants.MOD_ID, "display_wand").toString().equals(selected.getItem().getID()))) {
                 blockInput |= ClientDisplayWand.onKeyPressed(keycode);
             }
-        } catch (Exception e) {}
+        } catch (Exception _) {}
 
         return blockInput;
     }
@@ -47,18 +42,19 @@ public class CosmicToolsInputProcessor implements InputProcessor {
         hotbarItems:
         try {
             ItemStack selected = UI.hotbar.getSelectedItemStack();
-            if (selected == null) { break hotbarItems; }
 
-            if (Identifier.of(Constants.MOD_ID, "spatula").toString().equals(selected.getItem().getID())) {
+            Constants.LOGGER.warn(ClientSelectionWand.isInSelectionMode());
+
+            if (selected != null && Identifier.of(Constants.MOD_ID, "spatula").toString().equals(selected.getItem().getID())) {
                 blockInput |= ClientSpatula.onMousePressed(button);
-            } else if (Identifier.of(Constants.MOD_ID, "scythe").toString().equals(selected.getItem().getID())) {
+            } else if (selected != null && Identifier.of(Constants.MOD_ID, "scythe").toString().equals(selected.getItem().getID())) {
 //                blockInput |= ClientScythe.onMousePressed(button);
-            } else if(Identifier.of(Constants.MOD_ID, "selection_wand").toString().equals(selected.getItem().getID())) {
+            } else if(ClientSelectionWand.isInSelectionMode()) {
                 blockInput |= ClientSelectionWand.onMousePressed(button);
-            } else if(Identifier.of(Constants.MOD_ID, "display_wand").toString().equals(selected.getItem().getID())) {
+            } else if(selected != null && Identifier.of(Constants.MOD_ID, "display_wand").toString().equals(selected.getItem().getID())) {
                 blockInput |= ClientDisplayWand.onMousePressed(button);
             }
-        } catch (Exception e) {}
+        } catch (Exception _) {}
 
         return blockInput;
     }

@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.darkmattrmaestro.cosmic_tools.Constants;
+import com.darkmattrmaestro.cosmic_tools.imgui_windows.SelectionWindow;
 import com.darkmattrmaestro.cosmic_tools.utils.*;
 import finalforeach.cosmicreach.blocks.BlockPosition;
 import finalforeach.cosmicreach.blocks.BlockState;
@@ -18,6 +19,8 @@ import finalforeach.cosmicreach.ui.UI;
 import finalforeach.cosmicreach.util.Identifier;
 import finalforeach.cosmicreach.world.Chunk;
 import finalforeach.cosmicreach.world.Zone;
+import org.tympanic.imgui_integration.imgui.ImGuiManager;
+import org.tympanic.imgui_integration.imgui.ImGuiWindow;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,8 +97,7 @@ public class ClientSelectionWand {
     public static boolean onMousePressed(int button) {
         if (GameState.currentGameState.getClass() != InGame.class) { return false; }
 
-        ItemStack selected = UI.hotbar.getSelectedItemStack();
-        if (selected == null || !Identifier.of(Constants.MOD_ID, "selection_wand").toString().equals(selected.getItem().getID())) {
+        if (!isInSelectionMode()) {
             return false;
         }
 
@@ -109,6 +111,17 @@ public class ClientSelectionWand {
         }
 
         return false;
+    }
+
+    public static boolean isInSelectionMode() {
+        ItemStack selected = UI.hotbar.getSelectedItemStack();
+
+        return (
+                selected != null &&
+                Identifier.of(Constants.MOD_ID, "selection_wand").toString().equals(selected.getItem().getID())
+            ) ||
+            ImGuiManager.INSTANCE.windows.stream().anyMatch((ImGuiWindow window) -> window instanceof SelectionWindow
+        );
     }
 
     public static boolean copyBlocks() {
@@ -152,6 +165,11 @@ public class ClientSelectionWand {
     public static boolean pasteBlocks() {
         if (pasteStartPos == null) {
             sendMsg("Tried to paste but no paste location was set!");
+            return false;
+        }
+
+        if (copiedVolume == null) {
+            sendMsg("Tried to paste but nothing was previously copied!");
             return false;
         }
 
@@ -259,6 +277,36 @@ public class ClientSelectionWand {
         return copyBlocks() && clearBlocks() && pasteBlocks();
     }
 
+    public static boolean setFirstPos() {
+        BlockPosition pos = BlockSelectionUtil.getBlockLookingAtFar(reachDist);
+        if (pos != null) {
+            sendMsg("First position set to " + blockPosToString(pos));
+            firstPos = pos.copy();
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean setSecondPos() {
+        BlockPosition pos = BlockSelectionUtil.getBlockLookingAtFar(reachDist);
+        if (pos != null) {
+            sendMsg("First second set to " + blockPosToString(pos));
+            secondPos = pos.copy();
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean setPastePos() {
+        BlockPosition pos = BlockSelectionUtil.getBlockLookingAtFar(reachDist);
+        if (pos != null) {
+            sendMsg("Paste origin set to " + blockPosToString(pos));
+            pasteStartPos = pos.copy();
+            return true;
+        }
+        return false;
+    }
+
     public static boolean onKeyPressed(int keycode) {
         boolean captured = true;
 
@@ -309,27 +357,21 @@ public class ClientSelectionWand {
         if (captured) { return true; }
         captured = true;
 
-        BlockPosition pos = BlockSelectionUtil.getBlockLookingAtFar(reachDist);
-        if (pos != null) {
-            switch (keycode) {
-                case Input.Keys.NUMPAD_DOT -> {
-                    if (Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT)) {
-                        // Sey first position
-                        sendMsg("First position set to " + blockPosToString(pos));
-                        firstPos = pos.copy();
-                    } else if (Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT)) {
-                        // Sey second position
-                        sendMsg("Second position set to " + blockPosToString(pos));
-                        secondPos = pos.copy();
-                    } else {
-                        // Set paste origin
-                        sendMsg("Set paste origin to " + blockPosToString(pos));
-                        pasteStartPos = pos.copy();
-                    }
+        switch (keycode) {
+            case Input.Keys.NUMPAD_DOT -> {
+                if (Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT)) {
+                    // Sey first position
+                    setFirstPos();
+                } else if (Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT)) {
+                    // Sey second position
+                    setSecondPos();
+                } else {
+                    // Set paste origin
+                    setPastePos();
                 }
-                default -> {
-                    captured = false;
-                }
+            }
+            default -> {
+                captured = false;
             }
         }
 
